@@ -1,9 +1,9 @@
 <?php
-declare(strict_types=1);
-
-require_once __DIR__ . '/../vendor/autoload.php';
 
 session_start();
+ob_start();
+
+require 'vendor/autoload.php';
 
 use App\Controllers\AuthController;
 use App\Controllers\EspaceController;
