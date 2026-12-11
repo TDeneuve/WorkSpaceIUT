@@ -21,7 +21,7 @@ class UserModel
         $stmt->execute([
             ':nom'      => $nom,
             ':email'    => $email,
-            ':password' => password_hash($password, PASSWORD_DEFAULT),
+            ':password' => $password,
         ]);
         return (int) $this->db->lastInsertId();
     }
