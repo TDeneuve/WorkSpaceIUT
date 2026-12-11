@@ -1,0 +1,11 @@
+{
+    "name": "iut/workspace-iut",
+    "description": "Plateforme de réservation d'espaces de coworking",
+    "autoload": {
+        "psr-4": {
+            "App\\Models\\": "app/models/",
+            "App\\Controllers\\": "app/controllers/",
+            "Config\\": "config/"
+        }
+    }
+}
