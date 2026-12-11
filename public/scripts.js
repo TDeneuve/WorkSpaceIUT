@@ -185,4 +185,77 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+const rangeInputs = document.querySelectorAll('main input[type="range"]');
+    if (rangeInputs.length === 2) {
+        const inputCapacite = rangeInputs[0];
+        const inputBudget = rangeInputs[1];
+
+        const labelCapacite = inputCapacite.closest('div')?.querySelector('strong, span');
+        const labelBudget = inputBudget.closest('div')?.querySelector('strong, span');
+        const btnReset = Array.from(document.querySelectorAll('main button')).find(
+            (b) => b.textContent.trim().toLowerCase() === 'réinitialiser'
+        );
+
+        const cartesEspaces = Array.from(document.querySelectorAll('main .card')).map(
+            (card) => card.closest('[class*="col"]') || card
+        );
+
+        // Récupère un éventuel message déjà présent dans la vue, ou le crée dynamiquement
+        let msgAucunEspace = document.getElementById('aucun-espace');
+        if (!msgAucunEspace && cartesEspaces.length > 0) {
+            msgAucunEspace = document.createElement('p');
+            msgAucunEspace.id = 'aucun-espace';
+            msgAucunEspace.className = 'alert alert-info text-center my-4 d-none';
+            msgAucunEspace.textContent = 'Aucun espace ne correspond à vos critères.';
+            cartesEspaces[0].parentElement.insertAdjacentElement('afterend', msgAucunEspace);
+        }
+
+        function filtrerCatalogue() {
+            const minCap = parseInt(inputCapacite.value, 10) || 1;
+            const maxTarif = parseFloat(inputBudget.value) || 0;
+
+            if (labelCapacite) labelCapacite.textContent = `${minCap} pers.`;
+            if (labelBudget) labelBudget.textContent = `${maxTarif} €`;
+
+            let nbVisibles = 0;
+
+            cartesEspaces.forEach((col) => {
+                const card = col.querySelector('.card') || col;
+                let cap = parseInt(card.dataset.capacite || col.dataset.capacite || '0', 10);
+                let tarif = parseFloat(card.dataset.tarif || col.dataset.tarif || '0');
+
+                if (!cap) {
+                    const matchCap = card.textContent.match(/(\d+)\s*pers/i);
+                    if (matchCap) cap = parseInt(matchCap[1], 10);
+                }
+                if (!tarif) {
+                    const matchTarif = card.textContent.match(/([\d.]+)\s*€\s*\/\s*h/i);
+                    if (matchTarif) tarif = parseFloat(matchTarif[1]);
+                }
+
+                const visible = cap >= minCap && tarif <= maxTarif;
+                col.classList.toggle('d-none', !visible);
+                if (visible) nbVisibles++;
+            });
+
+            // Affiche le message uniquement si 0 carte n'est visible
+            if (msgAucunEspace) {
+                msgAucunEspace.classList.toggle('d-none', nbVisibles > 0);
+            }
+        }
+
+        inputCapacite.addEventListener('input', filtrerCatalogue);
+        inputBudget.addEventListener('input', filtrerCatalogue);
+
+        if (btnReset) {
+            btnReset.addEventListener('click', () => {
+                inputCapacite.value = inputCapacite.min || 1;
+                inputBudget.value = inputBudget.max;
+                filtrerCatalogue();
+            });
+        }
+
+        filtrerCatalogue();
+    }
 });
