@@ -9,7 +9,6 @@ use App\Controllers\AuthController;
 use App\Controllers\EspaceController;
 use App\Controllers\ReservationController;
 
-// Récupération de l'action demandée (par défaut : affichage du catalogue)
 $action = $_GET['action'] ?? 'home';
 
 try {
