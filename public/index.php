@@ -1,60 +1,28 @@
 <?php
 
+require_once __DIR__ . '/../vendor/autoload.php';
+
 session_start();
-ob_start();
 
-require 'vendor/autoload.php';
+$controllerParam = $_GET['c'] ?? 'Espace';
+$action = $_GET['a'] ?? 'index';
 
-use App\Controllers\AuthController;
-use App\Controllers\EspaceController;
-use App\Controllers\ReservationController;
-
-$action = $_GET['action'] ?? 'home';
+$controllerName = 'App\\Controllers\\' . ucfirst(preg_replace('/[^a-zA-Z]/', '', $controllerParam)) . 'Controller';
 
 try {
-    switch ($action) {
-        // --- Catalogue & Accueil ---
-        case 'home':
-            (new EspaceController())->index();
-            break;
-
-        // --- Authentification (Utilisateurs) ---
-        case 'login':
-            (new AuthController())->login();
-            break;
-
-        case 'register':
-            (new AuthController())->register();
-            break;
-
-        case 'logout':
-            (new AuthController())->logout();
-            break;
-
-        // --- Réservations ---
-        case 'reserver':
-            (new ReservationController())->create();
-            break;
-
-        case 'mes-reservations':
-            (new ReservationController())->myReservations();
-            break;
-
-        // --- Endpoints Ajax (JSON) ---
-        case 'api-check-dispo':
-            (new ReservationController())->checkAvailabilityAjax();
-            break;
-
-        case 'api-annuler':
-            (new ReservationController())->cancelAjax();
-            break;
-
-        // --- Page introuvable ---
-        default:
-            http_response_code(404);
-            echo '<h1>404 - Page introuvable</h1><p><a href="index.php">Retour à l\'accueil</a></p>';
-            break;
+    if (!class_exists($controllerName)) {
+        http_response_code(404);
+        exit('<h1>404 - Contrôleur introuvable</h1>');
     }
+
+    $controller = new $controllerName();
+
+    if (!method_exists($controller, $action)) {
+        http_response_code(404);
+        exit('<h1>404 - Action introuvable</h1>');
+    }
+
+    $controller->$action();
 } catch (Throwable $e) {
     http_response_code(500);
     echo '<h1>Erreur serveur</h1><p>' . htmlspecialchars($e->getMessage()) . '</p>';

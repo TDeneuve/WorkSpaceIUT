@@ -9,12 +9,10 @@ class ReservationController
     private $reservationModel;
     private $espaceModel;
 
-    public function __construct() {
-        $reservationClass = 'App\\Models\\Reservation';
-        $this->reservationModel = new $reservationClass();
-        $espaceClass = 'App\\Models\\Espace';
-        $this->espaceModel = new $espaceClass();
-    }
+public function __construct() {
+    $this->reservationModel = new \App\Models\ReservationModel();
+    $this->espaceModel = new \App\Models\EspaceModel();
+}
 
     private function exigerConnexion() {
         if (!isset($_SESSION['user_id'])) {
@@ -53,7 +51,7 @@ class ReservationController
         $duree = (int) ($_POST['duree'] ?? 0);
         $options = array_unique(array_intersect($_POST['options'] ?? [], ['ecran', 'cafe']));
 
-        $espace = $this->espaceModel->find($espaceId);
+        $espace = $this->espaceModel->findById($espaceId);
 
         if (!$espace) {
             $this->erreurFormulaire('L\'espace sélectionné n\'existe pas.', $espaceId);
@@ -75,7 +73,7 @@ class ReservationController
             return;
         }
 
-        if (!$this->reservationModel->estDisponible($espaceId, $date)) {
+        if (!$this->reservationModel->isAvailable($espaceId, $date)) {
             $this->erreurFormulaire('Cet espace est déjà réservé à cette date.', $espaceId);
             return;
         }
@@ -83,8 +81,7 @@ class ReservationController
         $prixTotal = $this->reservationModel->calculerPrix($espace['tarif_horaire'], $duree, $options);
 
         try {
-            $ajoutOk = $this->reservationModel->add($espaceId, $_SESSION['user_id'], $date, $duree, implode(',', $options), $prixTotal);
-        } catch (\PDOException $e) {
+$ajoutOk = $this->reservationModel->create($espaceId, $_SESSION['user_id'], $date, $duree, $options, $prixTotal) !== null;        } catch (\PDOException $e) {
             $ajoutOk = false;
         }
 
@@ -110,12 +107,12 @@ class ReservationController
         $espaceId = (int) ($_GET['espace_id'] ?? 0);
         $date = trim($_GET['date_reservation'] ?? '');
 
-        if (!$this->espaceModel->find($espaceId) || !$this->dateValide($date)) {
+        if (!$this->espaceModel->findById($espaceId) || !$this->dateValide($date)) {
             echo json_encode(['erreur' => 'Paramètres invalides.']);
             exit;
         }
 
-        echo json_encode(['disponible' => $this->reservationModel->estDisponible($espaceId, $date)]);
+        echo json_encode(['disponible' => $this->reservationModel->isAvailable($espaceId, $date)]);
         exit;
     }
 

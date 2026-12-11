@@ -7,11 +7,11 @@
 <div class="row g-4">
     <div class="col-md-5">
         <label class="form-label" for="filtre-capacite">Capacité minimale : <strong><span id="valeur-capacite">1</span> pers.</strong></label>
-        <input class="form-range" type="range" id="filtre-capacite" min="1" max="<?= (int) $capaciteMax ?>" step="1" value="1">
+        <input class="form-range" type="range" id="filtre-capacite" min="1" max="<?= (int) ($capaciteMax ?? 1) ?>" step="1" value="1">
     </div>
     <div class="col-md-5">
-        <label class="form-label" for="filtre-budget">Budget horaire max : <strong><span id="valeur-budget"><?= (int) $tarifMax ?></span> €</strong></label>
-        <input class="form-range" type="range" id="filtre-budget" min="0" max="<?= (int) $tarifMax ?>" step="1" value="<?= (int) $tarifMax ?>">
+        <label class="form-label" for="filtre-budget">Budget horaire max : <strong><span id="valeur-budget"><?= (int) ($tarifMax ?? 0) ?></span> €</strong></label>
+        <input class="form-range" type="range" id="filtre-budget" min="0" max="<?= (int) ($tarifMax ?? 0) ?>" step="1" value="<?= (int) ($tarifMax ?? 0) ?>">
     </div>
     <div class="col-md-2 d-flex align-items-end">
         <button class="btn btn-outline-secondary w-100" type="button" id="reset-filtres">Réinitialiser</button>
@@ -22,7 +22,7 @@
 <p class="text-body-secondary" id="compteur-espaces"></p>
 
 <div class="row g-3" id="liste-espaces">
-    <?php foreach ($espaces as $espace) : ?>
+    <?php foreach (($espaces ?? []) as $espace) : ?>
     <div class="col-sm-6 col-lg-4 carte-espace" data-capacite="<?= (int) $espace['capacite'] ?>" data-tarif="<?= htmlspecialchars($espace['tarif_horaire']) ?>">
         <div class="card h-100 carte-bord">
             <div class="card-body">
