@@ -27,10 +27,14 @@ public function __construct() {
     }
 
     public function formulaire() {
-        $this->exigerConnexion();
+       $this->exigerConnexion();
 
         $espaces = $this->espaceModel->findAll();
         $espaceChoisi = (int) ($_GET['espace_id'] ?? 0);
+        $dateMin = date('Y-m-d', strtotime('+1 day'));
+        $dateChoisie = '';
+        $dureeChoisie = 1;
+        $optionsChoisies = [];
 
         require_once __DIR__ . '/../views/reservation/formulaire.php';
     }
@@ -39,6 +43,10 @@ public function __construct() {
         $erreur = $message;
         $espaces = $this->espaceModel->findAll();
         $espaceChoisi = (int) $espaceId;
+        $dateMin = date('Y-m-d', strtotime('+1 day'));
+        $dateChoisie = trim($_POST['date_reservation'] ?? '');
+        $dureeChoisie = (int) ($_POST['duree'] ?? 1);
+        $optionsChoisies = $_POST['options'] ?? [];
 
         require_once __DIR__ . '/../views/reservation/formulaire.php';
     }

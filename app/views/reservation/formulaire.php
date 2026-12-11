@@ -12,6 +12,8 @@
             <label class="form-label" for="espace_id">Espace</label>
             <select class="form-select" id="espace_id" name="espace_id" required>
                 <option value="">-- Choisir un espace --</option>
+                <?php $espaces = $espaces ?? []; ?>
+                <?php $espaceChoisi = $espaceChoisi ?? null; ?>
                 <?php foreach ($espaces as $espace) : ?>
                 <option value="<?= (int) $espace['id'] ?>" data-tarif="<?= htmlspecialchars($espace['tarif_horaire']) ?>" <?= $espaceChoisi === (int) $espace['id'] ? 'selected' : '' ?>><?= htmlspecialchars($espace['nom']) ?> (<?= (int) $espace['capacite'] ?> pers. — <?= htmlspecialchars($espace['tarif_horaire']) ?> €/h)</option>
                 <?php endforeach; ?>
@@ -20,6 +22,8 @@
 
         <div class="mb-3">
             <label class="form-label" for="date_reservation">Date</label>
+            <?php $dateMin = $dateMin ?? date('Y-m-d'); ?>
+            <?php $dateChoisie = $dateChoisie ?? $dateMin; ?>
             <input class="form-control" type="date" id="date_reservation" name="date_reservation" min="<?= htmlspecialchars($dateMin) ?>" required value="<?= htmlspecialchars($dateChoisie) ?>">
             <!-- disponibilite chargee en Ajax (scripts.js) -->
             <p class="form-text mb-0" id="dispo"></p>
@@ -27,9 +31,11 @@
 
         <div class="mb-3">
             <label class="form-label" for="duree">Durée (1 à 8 heures)</label>
+            <?php $dureeChoisie = $dureeChoisie ?? 1; ?>
             <input class="form-control" type="number" id="duree" name="duree" min="1" max="8" required value="<?= (int) $dureeChoisie ?>">
         </div>
 
+        <?php $optionsChoisies = $optionsChoisies ?? []; ?>
         <fieldset class="mb-3">
             <legend class="h6">Options</legend>
             <div class="form-check">
