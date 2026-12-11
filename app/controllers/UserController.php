@@ -2,14 +2,14 @@
 
 namespace App\Controllers;
 
-use App\Models\User;
+use App\Models\UserModel;
 
 class UserController
 {
     private $userModel;
 
     public function __construct() {
-        $this->userModel = new User();
+        $this->userModel = new UserModel();
     }
 
     public function inscription() {
@@ -27,7 +27,7 @@ class UserController
             return;
         }
 
-        $ajoutOk = $this->userModel->add($nom, $email, $password);
+        $ajoutOk = $this->userModel->create($nom, $email, $password);
 
         if ($ajoutOk) {
             header('Location: ?c=User&a=connexion');

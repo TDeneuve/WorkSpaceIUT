@@ -2,14 +2,14 @@
 
 namespace App\Controllers;
 
-use App\Models\Espace;
+use App\Models\EspaceModel;
 
 class EspaceController
 {
     private $espaceModel;
 
     public function __construct() {
-        $this->espaceModel = new Espace();
+        $this->espaceModel = new EspaceModel();
     }
 
     public function index() {

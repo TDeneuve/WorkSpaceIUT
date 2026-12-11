@@ -2,8 +2,7 @@
 
 namespace App\Controllers;
 
-use App\Models\Espace;
-use App\Models\Reservation;
+use PDO;
 
 class ReservationController
 {
@@ -11,8 +10,10 @@ class ReservationController
     private $espaceModel;
 
     public function __construct() {
-        $this->reservationModel = new Reservation();
-        $this->espaceModel = new Espace();
+        $reservationClass = 'App\\Models\\Reservation';
+        $this->reservationModel = new $reservationClass();
+        $espaceClass = 'App\\Models\\Espace';
+        $this->espaceModel = new $espaceClass();
     }
 
     private function exigerConnexion() {
@@ -33,7 +34,15 @@ class ReservationController
         $espaces = $this->espaceModel->findAll();
         $espaceChoisi = (int) ($_GET['espace_id'] ?? 0);
 
-        require_once __DIR__ . '/../views/reservation/formulaire.php'
+        require_once __DIR__ . '/../views/reservation/formulaire.php';
+    }
+
+    private function erreurFormulaire($message, $espaceId) {
+        $erreur = $message;
+        $espaces = $this->espaceModel->findAll();
+        $espaceChoisi = (int) $espaceId;
+
+        require_once __DIR__ . '/../views/reservation/formulaire.php';
     }
 
     public function enregistrer() {
@@ -75,7 +84,7 @@ class ReservationController
 
         try {
             $ajoutOk = $this->reservationModel->add($espaceId, $_SESSION['user_id'], $date, $duree, implode(',', $options), $prixTotal);
-        } catch (PDOException $e) {
+        } catch (\PDOException $e) {
             $ajoutOk = false;
         }
 
