@@ -1,3 +1,5 @@
+-- Active: 1796974024658@@127.0.0.1@3306@workspace_iut
+-- Active: 1796973529878@@127.0.0.1@3306
 -- =====================================================================
 -- WorkSpace IUT : réinitialisation complète de la base + jeu de données
 -- Mot de passe pour tous les comptes : password123
